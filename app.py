@@ -1,26 +1,45 @@
 import streamlit as st
-from transformers import pipeline
+from transformers import AutoTokenizer, AutoModelForSeq2SeqLM, pipeline
 
-# Initialize pipelines
-summarizer = pipeline("summarization", model="t5-small")
-sentiment_analyzer = pipeline("sentiment-analysis")
+@st.cache_resource
+def load_models():
+    tokenizer = AutoTokenizer.from_pretrained("t5-small")
+    model = AutoModelForSeq2SeqLM.from_pretrained("t5-small")
+    sentiment = pipeline(
+        "sentiment-analysis",
+        model="distilbert-base-uncased-finetuned-sst-2-english",
+    )
+    return tokenizer, model, sentiment
 
-# Streamlit app interface
+tokenizer, model, sentiment_analyzer = load_models()
+
+def summarize(text):
+    inputs = tokenizer(
+        "summarize: " + text,
+        return_tensors="pt",
+        truncation=True,
+        max_length=512,
+    )
+    ids = model.generate(
+        **inputs,
+        max_length=50,
+        min_length=25,
+        num_beams=4,
+        do_sample=False,
+    )
+    return tokenizer.decode(ids[0], skip_special_tokens=True)
+
 st.title("Social Media Post Summarizer & Sentiment Analyzer")
 st.write("This app summarizes social media posts and analyzes their sentiment (Positive or Negative).")
 
-# Text input for the social media post
 input_text = st.text_area("Enter the social media post below:", "")
 
 if st.button("Analyze"):
     if input_text.strip():
-        # Summarize the text
-        summary = summarizer(input_text, max_length=50, min_length=25, do_sample=False)[0]['summary_text']
+        with st.spinner("Analyzing..."):
+            summary = summarize(input_text)
+            sentiment = sentiment_analyzer(input_text, truncation=True)[0]["label"]
 
-        # Analyze sentiment
-        sentiment = sentiment_analyzer(input_text)[0]['label']
-
-        # Display results
         st.subheader("Summary of the Post:")
         st.write(summary)
 
