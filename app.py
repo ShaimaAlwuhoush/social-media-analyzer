@@ -73,4 +73,26 @@ def summarize(text):
         num_beams=4,
         do_sample=False,
     )
-    return tokenizer.decode(ids[0],
+    return tokenizer.decode(ids[0], skip_special_tokens=True)
+
+
+st.title("Social Media Post Summarizer & Sentiment Analyzer")
+st.write("This app summarizes social media posts and analyzes their sentiment (Positive or Negative).")
+
+input_text = st.text_area("Enter the social media post below:", "")
+
+if st.button("Analyze"):
+    if input_text.strip():
+        with st.spinner("Analyzing..."):
+            summary = summarize(input_text)
+            sentiment = sentiment_analyzer(input_text, truncation=True)[0]["label"]
+
+        st.subheader("Summary of the Post:")
+        st.write(summary)
+
+        st.subheader("Sentiment Analysis:")
+        st.write(f"Sentiment: **{sentiment}**")
+    else:
+        st.warning("Please enter some text to analyze.")
+
+st.write("Powered by Hugging Face Transformers 🌟")
