@@ -1,3 +1,4 @@
-transformers
 streamlit
-transformers[torch]
+transformers
+torch
+sentencepiece
