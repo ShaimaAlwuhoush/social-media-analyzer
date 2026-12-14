@@ -1,0 +1,75 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
+
+html, body, .stApp, .stMarkdown, .stApp p, .stApp label, .stApp button,
+.stApp textarea, .stApp input, .stApp h1, .stApp h2, .stApp h3,
+.stApp [data-baseweb="tab"], .stApp [data-testid="stCaptionContainer"] {
+    font-family: 'Poppins', sans-serif;
+}
+
+/* ===== Page content: no box, stars stay visible behind it ===== */
+.block-container {
+    position: relative;
+    z-index: 1;
+    background: transparent;
+    padding-top: 2.5rem !important;
+}
+header[data-testid="stHeader"] { background: transparent; }
+
+.block-container h1, .block-container h2, .block-container h3,
+.block-container p, .block-container label { color: #f3f4f6; }
+.block-container h1, .block-container h2, .block-container h3,
+.block-container p, .block-container label, .quip { text-shadow: 0 1px 10px rgba(2, 4, 20, 0.9); }
+
+/* Gradient title */
+.fancy-title {
+    font-size: 3.2rem; font-weight: 800; line-height: 1.1; margin: 0;
+    background: linear-gradient(90deg, #38bdf8, #6366f1, #a78bfa);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.block-container .fancy-title { text-shadow: none; }
+.fancy-sub { font-size: 1.1rem; color: #cbd5e1 !important; margin-bottom: 1rem; }
+
+/* Buttons: gradient + white text */
+.stButton > button, .stDownloadButton > button {
+    background: linear-gradient(90deg, #3b82f6, #8b5cf6) !important;
+    border: none !important;
+    border-radius: 999px !important;
+    padding: 0.6rem 1.4rem !important;
+    box-shadow: 0 4px 14px rgba(79, 110, 245, 0.55);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.stButton > button:hover, .stDownloadButton > button:hover {
+    transform: translateY(-3px) scale(1.04);
+    box-shadow: 0 8px 22px rgba(99, 102, 241, 0.65);
+}
+.stButton > button p, .stDownloadButton > button p,
+.stButton > button span, .stDownloadButton > button span {
+    color: #ffffff !important; font-weight: 600;
+}
+
+/* Text area */
+.stTextArea textarea {
+    border-radius: 16px; border: 2px solid #60a5fa;
+    background: rgba(10, 10, 30, 0.7); color: #f3f4f6;
+}
+.stTextArea textarea:focus { border-color: #818cf8; box-shadow: 0 0 0 3px rgba(129,140,248,.30); }
+
+/* Tabs */
+.stTabs [data-baseweb="tab"] p { font-weight: 600; font-size: 1.05rem; color: #e5e7eb; }
+
+/* Result cards (white, so they pop against the dark card) */
+.result-card {
+    background: #ffffff; border-radius: 24px; padding: 1.4rem 1rem;
+    text-align: center; border-top: 8px solid var(--c);
+    box-shadow: 0 0 24px rgba(255, 255, 255, 0.12), 0 8px 24px rgba(0,0,0,0.35);
+    animation: popIn 0.5s cubic-bezier(.2,1.6,.4,1);
+}
+@keyframes popIn { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.result-card .emoji { font-size: 4rem; line-height: 1.1; animation: bob 2s ease-in-out infinite; }
+@keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.result-card .kind { font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; color: #6b7280; }
+.result-card .label { font-size: 1.8rem; font-weight: 800; color: var(--c); }
+.result-card .bar { height: 10px; background: #e5e7eb; border-radius: 99px; margin: 0.7rem 1rem 0.3rem; overflow: hidden; }
+.result-card .bar div { height: 100%; background: var(--c); border-radius: 99px; }
+.result-card .score { font-size: 0.85rem; color: #6b7280; }
+.quip { text-align: center; font-size: 1.2rem; font-weight: 600; margin-top: 1rem; color: #e5e7eb !important; }

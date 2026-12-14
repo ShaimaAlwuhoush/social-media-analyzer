@@ -1,0 +1,148 @@
+/* ===== Deep-space background: nebula + Milky Way + stars + planets ===== */
+.stApp {
+    background:
+        /* soft nebula clouds (blue / teal / violet) */
+        radial-gradient(ellipse 55% 45% at 12% 18%, rgba(37, 99, 235, 0.30), transparent 70%),
+        radial-gradient(ellipse 50% 40% at 88% 30%, rgba(124, 58, 237, 0.24), transparent 70%),
+        radial-gradient(ellipse 60% 45% at 70% 88%, rgba(14, 116, 144, 0.26), transparent 70%),
+        radial-gradient(ellipse 45% 35% at 25% 80%, rgba(79, 70, 229, 0.20), transparent 70%),
+        /* faint Milky Way band */
+        linear-gradient(118deg, transparent 32%, rgba(165, 190, 255, 0.07) 46%, rgba(220, 230, 255, 0.11) 50%, rgba(165, 190, 255, 0.07) 54%, transparent 68%),
+        /* base night sky */
+        radial-gradient(ellipse at 50% 120%, #0f1a3d 0%, #060a1f 45%, #02030a 100%);
+    background-attachment: fixed;
+}
+
+/* Star layers: small crisp stars + medium coloured stars (twinkle) */
+.stApp::before, .stApp::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+}
+.stApp::before {
+    background-image:
+        /* dense tiny stars */
+        radial-gradient(1.2px 1.2px at 14px 22px, #fff 50%, transparent 100%),
+        radial-gradient(1px 1px at 47px 118px, #fff 50%, transparent 100%),
+        radial-gradient(1.2px 1.2px at 83px 61px, #dbe4ff 50%, transparent 100%),
+        radial-gradient(1px 1px at 121px 173px, #fff 50%, transparent 100%),
+        radial-gradient(1.2px 1.2px at 158px 38px, #fff 50%, transparent 100%),
+        radial-gradient(1px 1px at 189px 142px, #ffeccc 50%, transparent 100%),
+        radial-gradient(1.2px 1.2px at 32px 190px, #fff 50%, transparent 100%),
+        radial-gradient(1px 1px at 104px 9px, #fff 50%, transparent 100%),
+        radial-gradient(1px 1px at 172px 96px, #c7d6ff 50%, transparent 100%),
+        radial-gradient(1.2px 1.2px at 66px 150px, #fff 50%, transparent 100%),
+        /* medium stars */
+        radial-gradient(2px 2px at 40px 70px, #fff 55%, transparent 100%),
+        radial-gradient(2.2px 2.2px at 250px 210px, #bcd0ff 55%, transparent 100%),
+        radial-gradient(2px 2px at 140px 290px, #fff 55%, transparent 100%),
+        radial-gradient(2px 2px at 300px 60px, #ffe2b8 55%, transparent 100%),
+        radial-gradient(2.2px 2.2px at 210px 120px, #fff 55%, transparent 100%);
+    background-size: 211px 211px, 211px 211px, 211px 211px, 211px 211px, 211px 211px,
+                     211px 211px, 211px 211px, 211px 211px, 211px 211px, 211px 211px,
+                     337px 337px, 337px 337px, 337px 337px, 337px 337px, 337px 337px;
+    animation: twinkle 5s ease-in-out infinite;
+}
+.stApp::after {
+    /* big, glowing stars */
+    background-image:
+        radial-gradient(3px 3px at 90px 130px, #fff 40%, rgba(170, 195, 255, 0.45) 70%, transparent 100%),
+        radial-gradient(3.5px 3.5px at 380px 300px, #fff 40%, rgba(255, 220, 170, 0.45) 70%, transparent 100%),
+        radial-gradient(3px 3px at 250px 420px, #fff 40%, rgba(190, 170, 255, 0.45) 70%, transparent 100%),
+        radial-gradient(2.5px 2.5px at 450px 80px, #fff 40%, rgba(170, 220, 255, 0.45) 70%, transparent 100%);
+    background-size: 509px 509px;
+    animation: twinkle 8s ease-in-out infinite reverse;
+}
+@keyframes twinkle {
+    0%, 100% { opacity: 0.55; }
+    50% { opacity: 1; }
+}
+
+/* Shooting star */
+[data-testid="stAppViewContainer"]::before {
+    content: "";
+    position: fixed;
+    top: 8%;
+    left: -10%;
+    width: 160px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #ffffff);
+    border-radius: 99px;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+    animation: shoot 9s linear infinite;
+}
+@keyframes shoot {
+    0% { transform: translate(0, 0) rotate(25deg); opacity: 0; }
+    3% { opacity: 1; }
+    15% { transform: translate(120vw, 56vw) rotate(25deg); opacity: 0; }
+    100% { transform: translate(120vw, 56vw) rotate(25deg); opacity: 0; }
+}
+
+/* Big gas giant, bottom-right (half off-screen) */
+[data-testid="stAppViewContainer"]::after {
+    content: "";
+    position: fixed;
+    right: -140px;
+    bottom: -140px;
+    width: 380px;
+    height: 380px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+    background: repeating-linear-gradient(
+        8deg,
+        #3b5bdb 0 16px, #4c6ef5 16px 30px, #6c63e8 30px 44px, #5170f0 44px 60px);
+    box-shadow:
+        inset -70px -50px 100px rgba(0, 0, 14, 0.82),
+        inset 14px 10px 40px rgba(180, 200, 255, 0.18),
+        0 0 90px rgba(99, 102, 241, 0.28);
+    opacity: 0.9;
+}
+
+/* Moon (top-right) and small red planet (bottom-left), drawn behind the content */
+.block-container::before {
+    content: "";
+    position: fixed;
+    top: 70px;
+    right: 7%;
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: -1;
+    background:
+        radial-gradient(circle 9px at 62% 36%, rgba(105, 112, 130, 0.55) 80%, transparent 100%),
+        radial-gradient(circle 6px at 34% 58%, rgba(105, 112, 130, 0.50) 80%, transparent 100%),
+        radial-gradient(circle 11px at 66% 72%, rgba(105, 112, 130, 0.45) 80%, transparent 100%),
+        radial-gradient(circle 4px at 44% 26%, rgba(105, 112, 130, 0.50) 80%, transparent 100%),
+        radial-gradient(circle at 32% 28%, #fffef7 0%, #e0e2e8 40%, #a2a8b6 100%);
+    box-shadow:
+        inset -22px -14px 30px rgba(0, 0, 20, 0.62),
+        0 0 50px rgba(215, 228, 255, 0.35);
+}
+.block-container::after {
+    content: "";
+    position: fixed;
+    left: 4%;
+    bottom: 12%;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: -1;
+    background: radial-gradient(circle at 34% 30%, #ffb08a 0%, #e0623d 50%, #8e2a18 100%);
+    box-shadow: inset -12px -8px 16px rgba(0, 0, 10, 0.6), 0 0 26px rgba(224, 98, 61, 0.35);
+}
+
+@media (max-width: 768px) {
+    [data-testid="stAppViewContainer"]::after { width: 240px; height: 240px; right: -100px; bottom: -100px; }
+    .block-container::before { width: 64px; height: 64px; top: 56px; }
+    .block-container::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .stApp::before, .stApp::after, [data-testid="stAppViewContainer"]::before { animation: none; }
+}
