@@ -1,6 +1,7 @@
 import streamlit as st
 import pandas as pd
 import matplotlib
+from pathlib import Path
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -9,154 +10,16 @@ from transformers import AutoTokenizer, AutoModelForSeq2SeqLM, pipeline
 
 st.set_page_config(page_title="Vibe Check", page_icon="🔮", layout="wide")
 
-# ---------- Space styling ----------
-st.markdown(
-    """
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
+# ---------- Styling (CSS lives in styles/) ----------
+STYLES_DIR = Path(__file__).parent / "styles"
 
-html, body, .stApp, .stMarkdown, .stApp p, .stApp label, .stApp button,
-.stApp textarea, .stApp input, .stApp h1, .stApp h2, .stApp h3,
-.stApp [data-baseweb="tab"], .stApp [data-testid="stCaptionContainer"] {
-    font-family: 'Poppins', sans-serif;
-}
 
-/* ===== Space background ===== */
-.stApp {
-    background:
-        radial-gradient(circle at 15% 20%, rgba(120, 115, 245, 0.28), transparent 40%),
-        radial-gradient(circle at 85% 75%, rgba(255, 75, 139, 0.22), transparent 45%),
-        radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
-    background-attachment: fixed;
-}
+def load_css(*names):
+    css = "\n".join((STYLES_DIR / name).read_text(encoding="utf-8") for name in names)
+    st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
 
-/* Two star layers that twinkle at different speeds */
-.stApp::before, .stApp::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-}
-.stApp::before {
-    background-image:
-        radial-gradient(1px 1px at 20px 30px, #fff, transparent),
-        radial-gradient(1.5px 1.5px at 90px 140px, #fff, transparent),
-        radial-gradient(1px 1px at 160px 70px, #cbd5ff, transparent),
-        radial-gradient(2px 2px at 40px 180px, #fff, transparent),
-        radial-gradient(1px 1px at 130px 20px, #ffe9c4, transparent);
-    background-size: 200px 200px;
-    animation: twinkle 4s ease-in-out infinite;
-}
-.stApp::after {
-    background-image:
-        radial-gradient(1.5px 1.5px at 60px 90px, #fff, transparent),
-        radial-gradient(1px 1px at 210px 160px, #fff, transparent),
-        radial-gradient(2px 2px at 150px 240px, #ffd6f5, transparent),
-        radial-gradient(1px 1px at 270px 50px, #fff, transparent);
-    background-size: 320px 320px;
-    animation: twinkle 7s ease-in-out infinite reverse;
-}
-@keyframes twinkle {
-    0%, 100% { opacity: 0.35; }
-    50% { opacity: 1; }
-}
 
-/* Shooting star */
-[data-testid="stAppViewContainer"]::before {
-    content: "";
-    position: fixed;
-    top: 8%;
-    left: -10%;
-    width: 140px;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, #ffffff);
-    border-radius: 99px;
-    opacity: 0;
-    pointer-events: none;
-    z-index: 0;
-    animation: shoot 9s linear infinite;
-}
-@keyframes shoot {
-    0% { transform: translate(0, 0) rotate(25deg); opacity: 0; }
-    3% { opacity: 1; }
-    15% { transform: translate(120vw, 56vw) rotate(25deg); opacity: 0; }
-    100% { transform: translate(120vw, 56vw) rotate(25deg); opacity: 0; }
-}
-
-/* ===== Glowing glass card ===== */
-.block-container {
-    position: relative;
-    z-index: 1;
-    background: rgba(15, 12, 41, 0.72);
-    backdrop-filter: blur(14px);
-    border-radius: 28px;
-    padding: 2.5rem 2.5rem !important;
-    margin-top: 2rem;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    box-shadow: 0 0 40px rgba(120, 115, 245, 0.35), 0 12px 40px rgba(0, 0, 0, 0.5);
-}
-header[data-testid="stHeader"] { background: transparent; }
-
-.block-container h1, .block-container h2, .block-container h3,
-.block-container p, .block-container label { color: #f3f4f6; }
-
-/* Gradient title */
-.fancy-title {
-    font-size: 3.2rem; font-weight: 800; line-height: 1.1; margin: 0;
-    background: linear-gradient(90deg, #ff6ec4, #7873f5, #4adede);
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-}
-.fancy-sub { font-size: 1.1rem; color: #cbd5e1 !important; margin-bottom: 1rem; }
-
-/* Buttons: gradient + white text */
-.stButton > button, .stDownloadButton > button {
-    background: linear-gradient(90deg, #ff4b8b, #7873f5) !important;
-    border: none !important;
-    border-radius: 999px !important;
-    padding: 0.6rem 1.4rem !important;
-    box-shadow: 0 4px 14px rgba(120, 115, 245, 0.55);
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-.stButton > button:hover, .stDownloadButton > button:hover {
-    transform: translateY(-3px) scale(1.04);
-    box-shadow: 0 8px 22px rgba(255, 75, 139, 0.6);
-}
-.stButton > button p, .stDownloadButton > button p,
-.stButton > button span, .stDownloadButton > button span {
-    color: #ffffff !important; font-weight: 600;
-}
-
-/* Text area */
-.stTextArea textarea {
-    border-radius: 16px; border: 2px solid #7873f5;
-    background: rgba(10, 10, 30, 0.7); color: #f3f4f6;
-}
-.stTextArea textarea:focus { border-color: #ff4b8b; box-shadow: 0 0 0 3px rgba(255,75,139,.25); }
-
-/* Tabs */
-.stTabs [data-baseweb="tab"] p { font-weight: 600; font-size: 1.05rem; color: #e5e7eb; }
-
-/* Result cards (white, so they pop against the dark card) */
-.result-card {
-    background: #ffffff; border-radius: 24px; padding: 1.4rem 1rem;
-    text-align: center; border-top: 8px solid var(--c);
-    box-shadow: 0 0 24px rgba(255, 255, 255, 0.12), 0 8px 24px rgba(0,0,0,0.35);
-    animation: popIn 0.5s cubic-bezier(.2,1.6,.4,1);
-}
-@keyframes popIn { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-.result-card .emoji { font-size: 4rem; line-height: 1.1; animation: bob 2s ease-in-out infinite; }
-@keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-.result-card .kind { font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; color: #6b7280; }
-.result-card .label { font-size: 1.8rem; font-weight: 800; color: var(--c); }
-.result-card .bar { height: 10px; background: #e5e7eb; border-radius: 99px; margin: 0.7rem 1rem 0.3rem; overflow: hidden; }
-.result-card .bar div { height: 100%; background: var(--c); border-radius: 99px; }
-.result-card .score { font-size: 0.85rem; color: #6b7280; }
-.quip { text-align: center; font-size: 1.2rem; font-weight: 600; margin-top: 1rem; color: #e5e7eb !important; }
-</style>
-""",
-    unsafe_allow_html=True,
-)
+load_css("theme.css", "background.css")
 
 # ---------- Look-up tables ----------
 SENTIMENT_STYLE = {
